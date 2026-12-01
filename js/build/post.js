@@ -64,8 +64,8 @@ jQuery(
 											$.each(
 												terms,
 												function ( i ) {
-													id = '#' + tax + '-' + pll_term_languages[ lg ][ tax ][ i ];
-													lang == lg ? $( id ).show() : $( id ).hide();
+													const termId = pll_term_languages[ lg ][ tax ][ i ];
+													$( `[id^="in-${tax}-${termId}-"]` ).toggle( lang === lg );
 												}
 											);
 										}
@@ -97,6 +97,11 @@ jQuery(
 				}
 		}
 		const table = document.getElementById( 'the-list' );
+
+		if ( ! table ) {
+			return;
+		}
+
 		const config = { childList: true, subtree: true };
 		const observer = new MutationObserver( handleQuickEditInsertion );
 
@@ -146,7 +151,7 @@ jQuery(
 											// data is built with a call to WP_Posts_List_Table::single_row method
 											// which uses internally other WordPress methods which escape correctly values.
 											// For Polylang language columns the HTML code is correctly escaped in PLL_Admin_Filters_Columns::post_column method.
-											$( "#post-" + this.supplemental.post_id ).replaceWith( this.data ); // phpcs:ignore WordPressVIPMinimum.JS.HTMLExecutingFunctions.replaceWith
+											$( "#post-" + this.supplemental.post_id ).replaceWith( this.data );
 										}
 									}
 								);
@@ -160,22 +165,6 @@ jQuery(
 					if ( 'undefined' != typeof( data['action'] ) && 'inline-save' == data['action'] ) {
 						update_rows( data['post_ID'] );
 					}
-				}
-			}
-		);
-	}
-);
-
-/**
- * Media list table
- * When clicking on attach link, filters find post list per media language
- */
-jQuery(
-	function ( $ ) {
-		$.ajaxPrefilter(
-			function ( options, originalOptions, jqXHR ) {
-				if ( 'string' === typeof options.data && -1 !== options.data.indexOf( 'action=find_posts' ) ) {
-					options.data = 'pll_post_id=' + $( '#affected' ).val() + '&' + options.data;
 				}
 			}
 		);

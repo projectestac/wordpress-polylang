@@ -36,9 +36,6 @@ jQuery(
 		 * Common functions and variables for overriding languages and flags dropdown list by a jQuery UI selectmenu widget.
 		 */
 
-		// Add a boolean variable to be able to check jQuery UI >= 1.12 which is introduced in WP 5.6.
-		// Backward compatibility WP < 5.6
-		var isJqueryUImin112 = $.ui.version >= '1.12.0';
 		// Allow to check if a flag list dropdown is present. Not present in the Wizard steps or other settings page.
 		var flagListExist = $( "#flag_list" ).length;
 		// Allow to check if a language list dropdown is present. Not present in other settings page.
@@ -48,9 +45,8 @@ jQuery(
 		var wizardSelectmenuWidth = '100%';
 
 		// Inject flag image when jQuery UI selectmenu is created or an item is selected.
-		// jQuery UI 1.12 introduce a wrapper inside de li tag which is necessary to selectmenu widget to work correctly.
+		// jQuery UI 1.12 introduces a wrapper inside de li tag which is necessary to selectmenu widget to work correctly.
 		// Mainly copy from the original jQuery UI 1.12 selectmenu widget _renderItem method.
-		// Note this code works fine with jQuery UI 1.11.4 too.
 		var selectmenuRenderItem = function ( ul, item ) {
 			var li = $( '<li>' );
 			var wrapper = $( '<div>');
@@ -63,18 +59,11 @@ jQuery(
 
 			// Add the flag from the data attribute in the selected element.
 			// `item.element` is the original `<option>` element, the data to prepend comes from a `data-html-flag` HTML attribute, filled by a method from `PLL_Language`.
-			wrapper.prepend( $( item.element ).data( 'flag-html' ) ); // phpcs:ignore WordPressVIPMinimum.JS.HTMLExecutingFunctions.prepend
+			wrapper.prepend( $( item.element ).data( 'flag-html' ) );
 			wrapper.children( 'img' ).addClass( 'ui-icon' );
 
 			// `wrapper` and `ul` are safe, see above.
-			return li.append( wrapper ).appendTo( ul ); // phpcs:ignore WordPressVIPMinimum.JS.HTMLExecutingFunctions.append, WordPressVIPMinimum.JS.HTMLExecutingFunctions.appendTo
-		};
-		// Override selected item to inject flag for jQuery UI less than 1.12.
-		var selectmenuRefreshButtonText = function ( selectElement ) {
-			var buttonText = $( selectElement ).selectmenu( 'instance' ).buttonText;
-			// The data to prepend comes from a `data-html-flag` HTML attribute, filled by a method from `PLL_Language`.
-			buttonText.prepend( $( selectElement ).children( ':selected' ).data( 'flag-html' ) ); // phpcs:ignore WordPressVIPMinimum.JS.HTMLExecutingFunctions.prepend
-			buttonText.children( 'img' ).addClass( 'ui-icon' );
+			return li.append( wrapper ).appendTo( ul );
 		};
 		// Override selected item since jQuery UI 1.12 which introduces extension point method _renderButtonItem.
 		// @see https://api.jqueryui.com/1.12/selectmenu/#method-_renderButtonItem _renderButtonItem documentation.
@@ -85,7 +74,7 @@ jQuery(
 
 			// Add the flag from the data attribute in the selected element.
 			// The data to prepend comes from a `data-html-flag` HTML attribute, filled by a method from `PLL_Language`.
-			buttonItem.prepend( $( selectElement.element ).data( 'flag-html' ) ); // phpcs:ignore WordPressVIPMinimum.JS.HTMLExecutingFunctions.prepend
+			buttonItem.prepend( $( selectElement.element ).data( 'flag-html' ) );
 			buttonItem.children( 'img' ).addClass( 'ui-icon' );
 
 			return buttonItem;
@@ -103,12 +92,10 @@ jQuery(
 			var selectmenuWidgetInstance = element.selectmenu( config ).selectmenu( 'instance' );
 			// Overrides each item in the jQuery UI selectmenu list by injecting flag image.
 			selectmenuWidgetInstance._renderItem = selectmenuRenderItem;
-			// Override the selected item rendering for jQuery UI 1.12
-			if ( isJqueryUImin112 ) {
-				selectmenuWidgetInstance._renderButtonItem = selectmenuRenderButtonItem;
-				// Need to refresh to take in account the new button item rendering method after the selectmenu widget instanciaion.
-				selectmenuWidgetInstance.refresh();
-			}
+			// Override the selected item rendering.
+			selectmenuWidgetInstance._renderButtonItem = selectmenuRenderButtonItem;
+			// Need to refresh to take in account the new button item rendering method after the selectmenu widget instanciaion.
+			selectmenuWidgetInstance.refresh();
 			return selectmenuWidgetInstance
 		}
 		/**
@@ -126,10 +113,6 @@ jQuery(
 
 		// Selectmenu widget callbacks
 		var selectmenuFlagListCallbacks = {};
-		// Callbacks when Selectmenu widget create or select event is triggered.
-		var createSelectCallback = function ( event, ui ) {
-			selectmenuRefreshButtonText( event.target );
-		}
 
 		/**
 		 *  Overrides the flag dropdown list with our customized jquery ui selectmenu.
@@ -137,30 +120,15 @@ jQuery(
 
 		// Callbacks when Selectmenu widget change or open event is triggered.
 		// Needed to correctly refresh the selected element in the list when editing an existing language or when the value change is triggered by the language choice.
-		// jQuery UI 1.11 callback version.
 		var changeOpenCallback = function ( event, ui ) {
-			selectmenuRefreshButtonText( $( event.target ).selectmenu( 'refresh' ) );
-		}
-		// jQueryUI 1.12 callback version.
-		var changeOpenCallbackjQueryUI112 = function ( event, ui ) {
 			// Just a refresh of the menu is needed with jQuery UI 1.12 because _renderButtonItem is triggered and then inject correctly the flag.
 			$( event.target ).selectmenu( 'refresh' );
 		}
-		// There is no need to create and select callbacks with jQuery UI 1.12 because overriding _renderButtonItem method does the job.
-		if ( isJqueryUImin112 ) {
-			selectmenuFlagListCallbacks =
-				{
-					change: changeOpenCallbackjQueryUI112,
-					open: changeOpenCallbackjQueryUI112,
-				};
-		} else {
-			selectmenuFlagListCallbacks = {
-				create: createSelectCallback,
-				select: createSelectCallback,
+		selectmenuFlagListCallbacks =
+			{
 				change: changeOpenCallback,
 				open: changeOpenCallback,
 			};
-		}
 
 		// Create the selectmenu widget only if the field is present.
 		if ( flagListExist ) {
@@ -227,18 +195,10 @@ jQuery(
 			selectmenuOptions = Object.assign( selectmenuOptions, { width: wizardSelectmenuWidth } );
 		}
 
-		// There is no need to create and select callbacks with jQuery UI 1.12 because overriding _renderButtonItem method does the job.
-		if ( isJqueryUImin112 ) {
-			selectmenuLangListCallbacks = {
-				change: changeCallback,
-			};
-		} else {
-			selectmenuLangListCallbacks = {
-				create: createSelectCallback,
-				select: createSelectCallback,
-				change: changeCallback,
-			};
-		}
+		selectmenuLangListCallbacks = {
+			change: changeCallback,
+		};
+
 		if ( langListExist ) {
 			initializeSelectmenuWidget( $( '#lang_list' ), Object.assign( {}, selectmenuOptions, selectmenuLangListCallbacks ) );
 		}
@@ -315,14 +275,14 @@ jQuery(
 								switch ( this.what ) {
 									case 'license-update':
 										// Data comes from `PLL_License::get_form_field()`, where everything is escaped.
-										$( '#pll-license-' + this.data ).replaceWith( this.supplemental.html ); // phpcs:ignore WordPressVIPMinimum.JS.HTMLExecutingFunctions.replaceWith
+										$( '#pll-license-' + this.data ).replaceWith( this.supplemental.html );
 									break;
 									case 'success':
 										tr.hide().prev().show(); // close only if there is no error
 									case 'error':
 										$( '.settings-error' ).remove(); // remove previous messages if any
 										// The data comes from `pll_add_notice()`, where message are passed through `wp_kses()`.
-										$( 'h1' ).after( this.data ); // phpcs:ignore WordPressVIPMinimum.JS.HTMLExecutingFunctions.after
+										$( 'h1' ).after( this.data );
 
 										// Make notices dismissible
 										// copy paste of common.js from WP 4.2.2
@@ -336,7 +296,7 @@ jQuery(
 												$button.find( '.screen-reader-text' ).text( btnText );
 
 												// Whitelist because of how the button is built. See above
-												$this.append( $button ); // phpcs:ignore WordPressVIPMinimum.JS.HTMLExecutingFunctions.append
+												$this.append( $button );
 
 												$button.on(
 													'click.wp-dismiss-notice',
@@ -416,7 +376,7 @@ jQuery(
 					data,
 					function ( response ) {
 						// Data comes from `PLL_License::get_form_field()`, where everything is escaped.
-						$( '#pll-license-' + response.id ).replaceWith( response.html ); // phpcs:ignore WordPressVIPMinimum.JS.HTMLExecutingFunctions.replaceWith
+						$( '#pll-license-' + response.id ).replaceWith( response.html );
 					}
 				);
 			}
