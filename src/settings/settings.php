@@ -96,7 +96,15 @@ class PLL_Settings extends PLL_Admin_Base {
 	 * @return void
 	 */
 	public function load_page() {
+		// XTEC ************ MODIFICAT - Hide the box About Polylang, which advertises Polylang Pro, to all users but super
+		// admins
+		// 2026.12.01 @aginard
+		if ( ( ! defined( 'PLL_DISPLAY_ABOUT' ) || PLL_DISPLAY_ABOUT ) && is_super_admin() ) {
+		// ************ ORIGINAL
+		/*
 		if ( ! defined( 'PLL_DISPLAY_ABOUT' ) || PLL_DISPLAY_ABOUT ) {
+		*/
+		// ************ FI
 			add_meta_box(
 				'pll-about-box',
 				__( 'About Polylang', 'polylang' ),

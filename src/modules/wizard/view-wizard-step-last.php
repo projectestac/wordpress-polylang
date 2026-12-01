@@ -58,7 +58,18 @@ defined( 'ABSPATH' ) || exit;
 			</p>
 		</div>
 	</li>
+	<?php
+	// XTEC ************ MODIFICAT - Hide the advertisement of Polylang Pro to all users but super admins
+	// 2026.12.01 @aginard
+	?>
+	<?php if ( ! defined( 'POLYLANG_PRO' ) && ! defined( 'WOOCOMMERCE_VERSION' ) && is_super_admin() ) : ?>
+	<?php
+	// ************ ORIGINAL
+	/*
 	<?php if ( ! defined( 'POLYLANG_PRO' ) && ! defined( 'WOOCOMMERCE_VERSION' ) ) : ?>
+	*/
+	// ************ FI
+	?>
 		<li class="pll-wizard-next-step-item">
 			<div class="pll-wizard-next-step-description">
 				<p class="next-step-heading"><?php esc_html_e( 'Polylang Pro', 'polylang' ); ?></p>
@@ -76,7 +87,18 @@ defined( 'ABSPATH' ) || exit;
 			</div>
 		</li>
 	<?php endif; ?>
+	<?php
+	// XTEC ************ MODIFICAT - Hide the advertisement of Polylang for WooCommerce to all users but super admins
+	// 2026.12.01 @aginard
+	?>
+	<?php if ( ! defined( 'POLYLANG_PRO' ) && defined( 'WOOCOMMERCE_VERSION' ) && ! defined( 'PLLWC_VERSION' ) && is_super_admin() ) : ?>
+	<?php
+	// ************ ORIGINAL
+	/*
 	<?php if ( ! defined( 'POLYLANG_PRO' ) && defined( 'WOOCOMMERCE_VERSION' ) && ! defined( 'PLLWC_VERSION' ) ) : ?>
+	*/
+	// ************ FI
+	?>
 		<li class="pll-wizard-next-step-item">
 			<div class="pll-wizard-next-step-description">
 				<p class="next-step-heading"><?php esc_html_e( 'WooCommerce', 'polylang' ); ?></p>

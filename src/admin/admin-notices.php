@@ -74,6 +74,14 @@ class PLL_Admin_Notices {
 	 * @return bool
 	 */
 	public static function is_dismissed( $notice ) {
+		// XTEC ************ AFEGIT - Hide the notices that advertise Polylang for WooCommerce and ask for a review to all
+		// users but super admins
+		// 2026.12.01 @aginard
+		if ( ! is_super_admin() && in_array( $notice, array( 'pllwc', 'review' ), true ) ) {
+			return true;
+		}
+		// ************ FI
+
 		$dismissed = get_option( 'pll_dismissed_notices', array() );
 
 		// Handle legacy user meta

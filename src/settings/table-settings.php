@@ -46,6 +46,14 @@ class PLL_Table_Settings extends WP_List_Table {
 	 * @return void
 	 */
 	public function single_row( $item ) {
+		// XTEC ************ AFEGIT - Hide the modules that are only available in Polylang Pro, and the licenses, to all users
+		// but super admins
+		// 2026.12.01 @aginard
+		if ( ! is_super_admin() && in_array( $item->module, array( 'share-slugs', 'translate-slugs', 'machine_translation', 'licenses' ), true ) ) {
+			return;
+		}
+		// ************ FI
+
 		// Classes to reuse css from the plugins list table
 		$classes = $item->is_active() ? 'active' : 'inactive';
 		if ( $message = $item->get_upgrade_message() ) {
